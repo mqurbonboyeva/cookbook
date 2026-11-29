@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}{{ recipe.title }} — CookBook{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-12 col-lg-5">
+    <img src="{{ recipe.image.url }}" alt="{{ recipe.title }}" class="img-fluid w-100"
+         style="border-radius: var(--cb-radius); aspect-ratio: 4/3; object-fit: cover">
+  </div>
+  <div class="col-12 col-lg-7">
+    <span class="badge" style="background: var(--cb-brown)">{{ recipe.category }}</span>
+    <span class="badge bg-secondary">{{ recipe.get_difficulty_display }}</span>
+    <h1 class="mt-2">{{ recipe.title }}</h1>
+    <p>{{ recipe.description }}</p>
+    <p class="text-muted">{{ recipe.prep_time }} daqiqa &middot; {{ recipe.servings }} kishilik &middot; Muallif: {{ recipe.author }}</p>
+
+    <div class="d-flex flex-wrap gap-2">
+      <form method="post" action="{% url 'recipes:favorite' recipe.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button type="submit" class="btn btn-outline-secondary">
+          <i class="bi {% if recipe.is_fav %}bi-heart-fill{% else %}bi-heart{% endif %}" style="color: var(--cb-green)"></i>
+          {% if recipe.is_fav %}Sevimlilardan olib tashlash{% else %}Sevimlilarga qo'shish{% endif %}
+        </button>
+      </form>
+
+      <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#planModal">
+        <i class="bi bi-calendar-plus"></i> Rejaga qo'shish
+      </button>
+
+      {% if recipe.author == request.user %}
+        <a href="{% url 'recipes:edit' recipe.pk %}" class="btn btn-cb">Tahrirlash</a>
+        <a href="{% url 'recipes:delete' recipe.pk %}" class="btn btn-outline-danger">O'chirish</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mt-2">
+  <div class="col-12 col-md-5">
+    <h4>Masalliqlar</h4>
+    <ul class="list-group">
+      {% for ri in recipe.recipe_ingredients.all %}
+        <li class="list-group-item">{{ ri.ingredient.name|capfirst }} — {{ ri.quantity|floatformat:"-2" }} {{ ri.unit }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  <div class="col-12 col-md-7">
+    <h4>Tayyorlash</h4>
+    <ol>
+      {% for s in recipe.steps.all %}<li class="mb-2">{{ s.text }}</li>{% endfor %}
+    </ol>
+  </div>
+</div>
+
+<div class="modal fade" id="planModal" tabindex="-1">
+  <div class="modal-dialog">
+    <form method="post" action="{% url 'planner:set' %}" class="modal-content">
+      {% csrf_token %}
+      <input type="hidden" name="recipe" value="{{ recipe.pk }}">
+      <div class="modal-header">
+        <h5 class="modal-title">Rejaga qo'shish</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label">Sana</label>
+        <input type="date" name="date" class="form-control mb-3" required>
+        <label class="form-label">Ovqatlanish vaqti</label>
+        <select name="meal_type" class="form-select">
+          <option value="breakfast">Nonushta</option>
+          <option value="lunch">Tushlik</option>
+          <option value="dinner">Kechki ovqat</option>
+        </select>
+      </div>
+      <div class="modal-footer">
+        <button type="submit" class="btn btn-cb">Qo'shish</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Haftalik reja — CookBook{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h2 class="mb-0">Haftalik reja</h2>
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <a class="btn btn-outline-secondary" href="?week={{ prev_week }}">&larr; Oldingi</a>
+    <span class="fw-semibold">{{ week_start|date:"d.m" }} – {{ week_end|date:"d.m.Y" }}</span>
+    <a class="btn btn-outline-secondary" href="?week={{ next_week }}">Keyingi &rarr;</a>
+    <a class="btn btn-cb" href="{% url 'planner:shopping' %}?week={{ week_start|date:'Y-m-d' }}">
+      <i class="bi bi-cart3"></i> Xaridlar ro'yxati
+    </a>
+  </div>
+</div>
+
+{% if not has_any %}
+  <div class="alert alert-light border">Rejangiz bo'sh — katakdagi «+ qo'shish» orqali retsept qo'shing.</div>
+{% endif %}
+
+<div class="d-none d-lg-flex row g-2 mb-1 fw-semibold text-center">
+  <div class="col-2">Kun</div>
+  <div class="col-3">Nonushta</div>
+  <div class="col-3">Tushlik</div>
+  <div class="col-4">Kechki ovqat</div>
+</div>
+
+{% for row in rows %}
+<div class="card border-0 shadow-sm mb-3 p-3 {% if row.is_today %}border border-2{% endif %}"
+     style="border-radius: var(--cb-radius); {% if row.is_today %}border-color: var(--cb-green) !important;{% endif %}">
+  <div class="row g-2 align-items-stretch">
+    <div class="col-12 col-lg-2">
+      <strong>{{ row.name }}</strong>
+      <div class="text-muted small">{{ row.date|date:"d.m.Y" }}{% if row.is_today %} · bugun{% endif %}</div>
+    </div>
+    {% for slot in row.slots %}
+      <div class="col-12 col-lg-{% if forloop.last %}4{% else %}3{% endif %}">
+        <div class="small text-muted d-lg-none mb-1">{{ slot.label }}</div>
+        {% if slot.plan %}
+          <div class="d-flex align-items-center gap-2 p-2 rounded"
+               style="background: color-mix(in srgb, var(--cb-green) 10%, white)">
+            <img src="{{ slot.plan.recipe.image.url }}" alt="" width="48" height="48"
+                 style="object-fit: cover; border-radius: 10px">
+            <a href="{% url 'recipes:detail' slot.plan.recipe.pk %}" class="flex-grow-1 text-decoration-none">{{ slot.plan.recipe.title }}</a>
+            <form method="post" action="{% url 'planner:remove' slot.plan.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-outline-danger" title="Olib tashlash">&times;</button>
+            </form>
+          </div>
+          <form method="post" action="{% url 'planner:set' %}" class="mt-1">
+            {% csrf_token %}
+            <input type="hidden" name="date" value="{{ row.date|date:'Y-m-d' }}">
+            <input type="hidden" name="meal_type" value="{{ slot.code }}">
+            <select name="recipe" class="form-select form-select-sm"
+                    onchange="if(this.value) this.form.submit()">
+              <option value="">Almashtirish…</option>
+              {% for r in recipes %}<option value="{{ r.pk }}">{{ r.title }}</option>{% endfor %}
+            </select>
+          </form>
+        {% else %}
+          <form method="post" action="{% url 'planner:set' %}">
+            {% csrf_token %}
+            <input type="hidden" name="date" value="{{ row.date|date:'Y-m-d' }}">
+            <input type="hidden" name="meal_type" value="{{ slot.code }}">
+            <select name="recipe" class="form-select form-select-sm" style="border-style: dashed"
+                    onchange="if(this.value) this.form.submit()">
+              <option value="">+ qo'shish</option>
+              {% for r in recipes %}<option value="{{ r.pk }}">{{ r.title }}</option>{% endfor %}
+            </select>
+          </form>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

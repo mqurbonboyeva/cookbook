@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Sevimlilar — CookBook{% endblock %}
+{% block content %}
+<h2 class="mb-4">Sevimli retseptlar</h2>
+{% if recipes %}
+  <div class="row g-4">
+    {% for recipe in recipes %}
+      <div class="col-12 col-md-6 col-lg-3">{% include 'recipes/_card.html' %}</div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="text-center py-5">
+    <h5>Hali sevimlilar yo'q</h5>
+    <p class="text-muted">Yoqqan retseptdagi yurakcha tugmasini bosing.</p>
+    <a href="{% url 'recipes:list' %}" class="btn btn-cb">Retseptlarni ko'rish</a>
+  </div>
+{% endif %}
+{% endblock %}

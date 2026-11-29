@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Retseptlar — CookBook{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0">Retseptlar</h2>
+  <a href="{% url 'recipes:create' %}" class="btn btn-cb">+ Retsept qo'shish</a>
+</div>
+
+<form method="get" class="card border-0 shadow-sm p-3 mb-4" style="border-radius: var(--cb-radius)">
+  <div class="row g-2">
+    <div class="col-12 col-md-4">
+      <input type="text" name="q" value="{{ filters.q }}" class="form-control" placeholder="Nima pishiramiz?">
+    </div>
+    <div class="col-6 col-md-2">
+      <select name="category" class="form-select">
+        <option value="">Kategoriya</option>
+        {% for c in categories %}
+          <option value="{{ c.slug }}" {% if filters.category == c.slug %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <select name="time" class="form-select">
+        <option value="">Vaqt</option>
+        <option value="15" {% if filters.time == '15' %}selected{% endif %}>≤ 15 daqiqa</option>
+        <option value="30" {% if filters.time == '30' %}selected{% endif %}>≤ 30 daqiqa</option>
+        <option value="60" {% if filters.time == '60' %}selected{% endif %}>≤ 60 daqiqa</option>
+        <option value="60+" {% if filters.time == '60+' %}selected{% endif %}>60+ daqiqa</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <select name="difficulty" class="form-select">
+        <option value="">Murakkablik</option>
+        <option value="easy" {% if filters.difficulty == 'easy' %}selected{% endif %}>Oson</option>
+        <option value="medium" {% if filters.difficulty == 'medium' %}selected{% endif %}>O'rtacha</option>
+        <option value="hard" {% if filters.difficulty == 'hard' %}selected{% endif %}>Qiyin</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-cb flex-fill">Izlash</button>
+      <a href="{% url 'recipes:list' %}" class="btn btn-outline-secondary">Tozalash</a>
+    </div>
+  </div>
+</form>
+
+{% if page_obj.object_list %}
+  <div class="row g-4">
+    {% for recipe in page_obj %}
+      <div class="col-12 col-md-6 col-lg-3">
+        {% include 'recipes/_card.html' %}
+      </div>
+    {% endfor %}
+  </div>
+
+  {% if page_obj.has_other_pages %}
+    <nav class="mt-4">
+      <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+          <li class="page-item"><a class="page-link" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.previous_page_number }}">&laquo;</a></li>
+        {% endif %}
+        <li class="page-item disabled"><span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}
+          <li class="page-item"><a class="page-link" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.next_page_number }}">&raquo;</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  {% endif %}
+{% else %}
+  <div class="text-center py-5">
+    <h5>Hech narsa topilmadi</h5>
+    <p class="text-muted">Filtrlarni o'zgartirib ko'ring.</p>
+  </div>
+{% endif %}
+{% endblock %}

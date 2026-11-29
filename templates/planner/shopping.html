@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Xaridlar ro'yxati — CookBook{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h2 class="mb-0">Xaridlar ro'yxati</h2>
+  <span class="fw-semibold">{{ week_start|date:"d.m" }} – {{ week_end|date:"d.m.Y" }}</span>
+</div>
+
+<form method="post" action="{% url 'planner:shopping_generate' %}" class="mb-3">
+  {% csrf_token %}
+  <input type="hidden" name="week" value="{{ week_start|date:'Y-m-d' }}">
+  <button class="btn btn-cb">Ro'yxatni yaratish</button>
+  <a href="{% url 'planner:index' %}?week={{ week_start|date:'Y-m-d' }}" class="btn btn-outline-secondary">Rejaga qaytish</a>
+</form>
+
+<div class="card border-0 shadow-sm p-3 mb-4" style="border-radius: var(--cb-radius)">
+  {% if items %}
+    <ul class="list-group list-group-flush">
+      {% for it in items %}
+        <li class="list-group-item d-flex align-items-center gap-3">
+          <form method="post" action="{% url 'planner:shopping_toggle' it.pk %}">
+            {% csrf_token %}
+            <input type="checkbox" class="form-check-input" {% if it.is_bought %}checked{% endif %}
+                   onchange="this.form.submit()">
+          </form>
+          <span class="flex-grow-1 {% if it.is_bought %}text-decoration-line-through text-muted{% endif %}">
+            {{ it.name|capfirst }} — {{ it.quantity|floatformat:"-2" }} {{ it.unit }}
+          </span>
+          <form method="post" action="{% url 'planner:shopping_delete' it.pk %}">
+            {% csrf_token %}
+            <button class="btn btn-sm btn-outline-danger">&times;</button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="text-muted mb-0">Ro'yxat bo'sh. «Ro'yxatni yaratish» tugmasini bosing.</p>
+  {% endif %}
+</div>
+
+<form method="post" action="{% url 'planner:shopping_add' %}" class="card border-0 shadow-sm p-3" style="border-radius: var(--cb-radius)">
+  {% csrf_token %}
+  <input type="hidden" name="week" value="{{ week_start|date:'Y-m-d' }}">
+  <h6>Mahsulot qo'shish</h6>
+  <div class="row g-2">
+    <div class="col-12 col-md-5"><input name="name" class="form-control" placeholder="Nomi" required></div>
+    <div class="col-6 col-md-3"><input name="quantity" class="form-control" placeholder="Miqdor" required></div>
+    <div class="col-6 col-md-2"><input name="unit" class="form-control" placeholder="Birlik"></div>
+    <div class="col-12 col-md-2"><button class="btn btn-cb w-100">Qo'shish</button></div>
+  </div>
+</form>
+{% endblock %}

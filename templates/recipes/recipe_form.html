@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} — CookBook{% endblock %}
+{% block content %}
+<h2 class="mb-4">{{ title }}</h2>
+<form method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  <div class="card border-0 shadow-sm p-4 mb-4" style="border-radius: var(--cb-radius)">
+    {% for field in form %}
+      <div class="mb-3">
+        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="card border-0 shadow-sm p-4 mb-4" style="border-radius: var(--cb-radius)">
+    <h5>Masalliqlar</h5>
+    {{ ing_fs.management_form }}
+    {% for e in ing_fs.non_form_errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    <div id="ing-list">
+      {% for f in ing_fs %}
+        <div class="row g-2 mb-2 align-items-start formset-row">
+          {{ f.id }}
+          <div class="col-12 col-md-5">{{ f.name }}{% for e in f.name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+          <div class="col-6 col-md-3">{{ f.quantity }}{% for e in f.quantity.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+          <div class="col-6 col-md-3">{{ f.unit }}</div>
+          <div class="col-12 col-md-1">
+            <button type="button" class="btn btn-outline-danger w-100 remove-row">&times;</button>
+            <span class="d-none">{{ f.DELETE }}</span>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    <button type="button" class="btn btn-outline-secondary mt-2" id="add-ing">+ Qo'shish</button>
+    <template id="ing-empty">
+      <div class="row g-2 mb-2 align-items-start formset-row">
+        <div class="col-12 col-md-5">{{ ing_fs.empty_form.name }}</div>
+        <div class="col-6 col-md-3">{{ ing_fs.empty_form.quantity }}</div>
+        <div class="col-6 col-md-3">{{ ing_fs.empty_form.unit }}</div>
+        <div class="col-12 col-md-1">
+          <button type="button" class="btn btn-outline-danger w-100 remove-row">&times;</button>
+          <span class="d-none">{{ ing_fs.empty_form.DELETE }}</span>
+        </div>
+      </div>
+    </template>
+  </div>
+
+  <div class="card border-0 shadow-sm p-4 mb-4" style="border-radius: var(--cb-radius)">
+    <h5>Tayyorlash bosqichlari</h5>
+    {{ step_fs.management_form }}
+    {% for e in step_fs.non_form_errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    <div id="step-list">
+      {% for f in step_fs %}
+        <div class="row g-2 mb-2 align-items-start formset-row">
+          {{ f.id }}
+          <div class="col-4 col-md-2">{{ f.order }}</div>
+          <div class="col-8 col-md-9">{{ f.text }}{% for e in f.text.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+          <div class="col-12 col-md-1">
+            <button type="button" class="btn btn-outline-danger w-100 remove-row">&times;</button>
+            <span class="d-none">{{ f.DELETE }}</span>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    <button type="button" class="btn btn-outline-secondary mt-2" id="add-step">+ Qo'shish</button>
+    <template id="step-empty">
+      <div class="row g-2 mb-2 align-items-start formset-row">
+        <div class="col-4 col-md-2">{{ step_fs.empty_form.order }}</div>
+        <div class="col-8 col-md-9">{{ step_fs.empty_form.text }}</div>
+        <div class="col-12 col-md-1">
+          <button type="button" class="btn btn-outline-danger w-100 remove-row">&times;</button>
+          <span class="d-none">{{ step_fs.empty_form.DELETE }}</span>
+        </div>
+      </div>
+    </template>
+  </div>
+
+  <button type="submit" class="btn btn-cb">Saqlash</button>
+  <a href="{% url 'home' %}" class="btn btn-outline-secondary">Bekor qilish</a>
+</form>
+
+<script>
+function setupFormset(prefix, listId, addId, tplId) {
+  const total = document.getElementById('id_' + prefix + '-TOTAL_FORMS');
+  const list = document.getElementById(listId);
+  document.getElementById(addId).addEventListener('click', function () {
+    const idx = parseInt(total.value);
+    const html = document.getElementById(tplId).innerHTML.replace(/__prefix__/g, idx);
+    list.insertAdjacentHTML('beforeend', html);
+    total.value = idx + 1;
+  });
+  list.addEventListener('click', function (e) {
+    if (!e.target.classList.contains('remove-row')) return;
+    const row = e.target.closest('.formset-row');
+    const del = row.querySelector('input[type=checkbox][name$="-DELETE"]');
+    const hasId = row.querySelector('input[name$="-id"]');
+    if (del && hasId && hasId.value) {
+      del.checked = true;
+      row.style.display = 'none';
+    } else {
+      row.remove();
+    }
+  });
+}
+setupFormset('ing', 'ing-list', 'add-ing', 'ing-empty');
+setupFormset('step', 'step-list', 'add-step', 'step-empty');
+</script>
+{% endblock %}
