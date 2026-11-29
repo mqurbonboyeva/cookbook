@@ -6,7 +6,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Maxfiy ma'lumotlar muhit o'zgaruvchilaridan olinadi
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'dev-only-key')
 DEBUG = os.environ.get('DJANGO_DEBUG', '1') == '1'
-ALLOWED_HOSTS = ['127.0.0.1', 'localhost', 'cookbookuz.pythonanywhere.com']
+ALLOWED_HOSTS = ['127.0.0.1', 'localhost', 'cookbook2.pythonanywhere.com']
 
 INSTALLED_APPS = [
     'django.contrib.admin',
