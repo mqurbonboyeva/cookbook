@@ -24,19 +24,29 @@ Python 3, Django 5.2, SQLite, Pillow, Bootstrap 5.3 va Bootstrap Icons (CDN), In
 
 ![ER-diagramma](docs/er-diagram.png)
 
+Jadvallar tavsifi: [docs/TEXNIK_TAVSIF.md](docs/TEXNIK_TAVSIF.md)
+
 ## Skrinshotlar
 
-| Bosh sahifa | Katalog |
-|---|---|
-| ![Bosh sahifa](docs/home.png) | ![Katalog](docs/catalog.png) |
+### Kompyuter ko'rinishi
 
-| Retsept | Haftalik reja |
-|---|---|
-| ![Retsept](docs/recipe.png) | ![Haftalik reja](docs/planner.png) |
+| Bosh sahifa | Katalog | Retsept |
+|---|---|---|
+| ![Bosh sahifa](docs/home.png) | ![Katalog](docs/catalog.png) | ![Retsept](docs/recipe.png) |
 
-| Xaridlar | Profil |
-|---|---|
-| ![Xaridlar](docs/shopping.png) | ![Profil](docs/profile.png) |
+| Retsept qo'shish | Kirish | Sevimlilar |
+|---|---|---|
+| ![Retsept qo'shish](docs/form.png) | ![Kirish](docs/login.png) | ![Sevimlilar](docs/favorites.png) |
+
+| Haftalik reja | Xaridlar | Profil |
+|---|---|---|
+| ![Haftalik reja](docs/planner.png) | ![Xaridlar](docs/shopping.png) | ![Profil](docs/profile.png) |
+
+### Telefon ko'rinishi
+
+| Bosh sahifa | Katalog | Retsept |
+|---|---|---|
+| ![Bosh sahifa](docs/m-home.png) | ![Katalog](docs/m-catalog.png) | ![Retsept](docs/m-recipe.png) |
 
 ## Mahalliy ishga tushirish
 
@@ -82,7 +92,7 @@ Sayt: http://127.0.0.1:8000/
 python manage.py test
 ```
 
-13 ta avtomatik test (accounts, recipes, planner).
+13 ta avtomatik test (accounts, recipes, planner). Qo'lda sinov jadvali: [docs/TESTING.md](docs/TESTING.md)
 
 ## Sozlamalar (muhit o'zgaruvchilari)
 
@@ -100,8 +110,13 @@ recipes/     retseptlar, kategoriyalar, sevimlilar
 planner/     haftalik reja va xaridlar ro'yxati
 templates/   umumiy andozalar (base, home, 403/404/500)
 static/      CSS va favicon
-docs/        ER-diagramma va skrinshotlar
+docs/        ER-diagramma, skrinshotlar, texnik tavsif, sinov jadvali
 ```
+
+## Hujjatlar
+
+- [Texnik tavsif va jadvallar tavsifi](docs/TEXNIK_TAVSIF.md)
+- [Qo'lda sinov jadvali](docs/TESTING.md)
 
 ## Joylashtirish
 
